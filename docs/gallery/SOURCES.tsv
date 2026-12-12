@@ -1,0 +1,52 @@
+analysis	file	first_author	journal	year	volume	pages	doi	figure	licence	modification
+b_cluster	published/b_cluster_1_Chen2022_Fig3A.jpg	Chen	Cell	2022	185	1777-1792.e21	10.1016/j.cell.2022.04.003	Fig. 3A	CC BY 4.0	cropped and downscaled
+b_cluster	published/b_cluster_2_FawknerCorbett2021_Fig2A.jpg	Fawkner-Corbett	Cell	2021	184	810-826.e23	10.1016/j.cell.2020.12.016	Fig. 2A	CC BY 4.0	cropped and downscaled
+b_cluster	published/b_cluster_3_Hunter2021_Fig1bcde.png	Hunter	Nature Communications	2021	12	6278	10.1038/s41467-021-26614-z	Fig. 1b-e	CC BY 4.0	cropped and downscaled
+c_deconv	published/c_deconv_1_Madissoon2023_Fig1c.png	Madissoon	Nature Genetics	2023	55	66-77	10.1038/s41588-022-01243-4	Fig. 1c	CC BY 4.0	cropped and downscaled
+c_deconv	published/c_deconv_2_Arutyunyan2023_Fig1d.jpg	Arutyunyan	Nature	2023	616	143-151	10.1038/s41586-023-05869-0	Fig. 1d	CC BY 4.0	cropped and downscaled
+c_deconv	published/c_deconv_3_Mareckova2024_Fig2f.jpg	Marečková	Nature Genetics	2024	56	1925-1937	10.1038/s41588-024-01873-w	Fig. 2f	CC BY 4.0	cropped and downscaled
+c_celltype	published/c_celltype_1_Zhang2023_Fig1c.jpg	Zhang	Nature	2023	624	343-354	10.1038/s41586-023-06808-9	Fig. 1c	CC BY 4.0	cropped and downscaled
+c_celltype	published/c_celltype_2_Chen2023_Fig2D.jpg	Chen	Cell	2023	186	3726-3743.e24	10.1016/j.cell.2023.06.009	Fig. 2D	CC BY 4.0	cropped and downscaled
+c_celltype	published/c_celltype_3_Vannan2025_Fig2h.png	Vannan	Nature Genetics	2025	57	647-658	10.1038/s41588-025-02080-x	Fig. 2h	CC BY 4.0	cropped and downscaled
+d_domain	published/d_domain_1_Singhal2024_Fig5ab.png	Singhal	Nature Genetics	2024	56	431-441	10.1038/s41588-024-01664-3	Fig. 5a,b	CC BY 4.0	cropped and downscaled
+d_domain	published/d_domain_2_Cranley2026_Fig2a.jpg	Cranley	Nature	2026	658	1260-1271	10.1038/s41586-026-11125-y	Fig. 2a	CC BY 4.0	cropped and downscaled
+d_domain	published/d_domain_3_Kastriti2026_Fig3cd.jpg	Kastriti	Nature Genetics	2026	58	2270-2283	10.1038/s41588-026-02737-1	Fig. 3c,d	CC BY 4.0	cropped and downscaled
+d_niche	published/d_niche_1_Hickey2023_Fig2ab.png	Hickey	Nature	2023	619	572-584	10.1038/s41586-023-05915-x	Fig. 2a,b	CC BY 4.0	cropped and downscaled; edge of the neighbouring panel f blanked
+d_niche	published/d_niche_2_Karimi2023_Fig3abc.png	Karimi	Nature	2023	614	555-563	10.1038/s41586-022-05680-3	Fig. 3a-c	CC BY 4.0	cropped and downscaled; the adjacent panel d blanked
+d_niche	published/d_niche_3_Vannan2025_Fig3abcd.jpg	Vannan	Nature Genetics	2025	57	647-658	10.1038/s41588-025-02080-x	Fig. 3a-d	CC BY 4.0	cropped and downscaled
+e_misty	published/e_misty_1_Liu2026_Fig6c.png	Liu	Nature Communications	2026	17	1097	10.1038/s41467-025-67859-2	Fig. 6c	CC BY 4.0	cropped and downscaled
+e_misty	published/e_misty_2_Franzen2024_Fig4e.png	Franzén	Nature Genetics	2024	56	1725-1736	10.1038/s41588-024-01819-2	Fig. 4e	CC BY 4.0	cropped and downscaled
+e_misty	published/e_misty_3_Kanemaru2023_Fig2cd.png	Kanemaru	Nature	2023	619	801-810	10.1038/s41586-023-06311-1	Fig. 2c,d	CC BY 4.0	cropped and downscaled
+e_nhood	published/e_nhood_1_Karimi2023_Fig2c.png	Karimi	Nature	2023	614	555-563	10.1038/s41586-022-05680-3	Fig. 2c	CC BY 4.0	cropped and downscaled
+e_nhood	published/e_nhood_2_Sankowski2024_Fig3ef.png	Sankowski	Nature Medicine	2024	30	186-198	10.1038/s41591-023-02673-1	Fig. 3e,f	CC BY 4.0	cropped and downscaled
+e_nhood	published/e_nhood_3_Palla2022_Fig2bc.png	Palla	Nature Methods	2022	19	171-178	10.1038/s41592-021-01358-2	Fig. 2b,c	CC BY 4.0	cropped and downscaled
+e_diffnhood	published/e_diffnhood_1_Sorin2023_Fig2d.png	Sorin	Nature	2023	614	548-554	10.1038/s41586-022-05672-3	Fig. 2d	CC BY 4.0	cropped and downscaled
+e_diffnhood	published/e_diffnhood_2_Jiang2022_Fig5E.jpg	Jiang	Immunity	2022	55	1118-1134.e8	10.1016/j.immuni.2022.03.020	Fig. 5E	CC BY 4.0	cropped and downscaled
+e_diffnhood	published/e_diffnhood_3_Aung2025_Fig4ef.png	Aung	Nature Genetics	2025	57	2482-2493	10.1038/s41588-025-02351-7	Fig. 4e,f	CC BY 4.0	cropped and downscaled
+f_liana	published/f_liana_1_Dimitrov2024_Fig5fg.png	Dimitrov	Nature Cell Biology	2024	26	1613-1622	10.1038/s41556-024-01469-w	Fig. 5f,g	CC BY 4.0	cropped and downscaled
+f_liana	published/f_liana_2_Gu2024_ExtDataFig9g.jpg	Gu	Nature	2024	628	854-862	10.1038/s41586-024-07251-0	Extended Data Fig. 9g	CC BY 4.0	cropped and downscaled
+f_liana	published/f_liana_3_Quintana2022_Fig6E.png	Quintana	Nature Communications	2022	13	5752	10.1038/s41467-022-33542-z	Fig. 6E	CC BY 4.0	cropped and downscaled
+f_ligrec	published/f_ligrec_1_Cranley2026_Fig3j.png	Cranley	Nature	2026	658	1260-1271	10.1038/s41586-026-11125-y	Fig. 3j	CC BY 4.0	cropped and downscaled
+f_ligrec	published/f_ligrec_2_Mareckova2024_ExtDataFig9c.jpg	Marečková	Nature Genetics	2024	56	1925-1937	10.1038/s41588-024-01873-w	Extended Data Fig. 9c	CC BY 4.0	cropped and downscaled; a corner of the neighbouring panel b blanked
+f_ligrec	published/f_ligrec_3_Gu2024_Fig5a.png	Gu	Nature	2024	628	854-862	10.1038/s41586-024-07251-0	Fig. 5a	CC BY 4.0	cropped and downscaled; only the two dot plots of panel a; the schematic below them is not included
+f_commot	published/f_commot_1_Cang2023_Fig5ab.png	Cang	Nature Methods	2023	20	218-228	10.1038/s41592-022-01728-4	Fig. 5a,b	CC BY 4.0	cropped and downscaled
+f_commot	published/f_commot_2_Erickson2026_Fig7c.jpg	Erickson	Nature Genetics	2026	58	2645-2659	10.1038/s41588-026-02748-y	Fig. 7c	CC BY 4.0	cropped and downscaled
+f_commot	published/f_commot_3_Kats2024_Fig3C.png	Kats	Nature Communications	2024	15	10370	10.1038/s41467-024-54709-w	Fig. 3C	CC BY 4.0	cropped and downscaled
+g_cnv	published/g_cnv_1_Erickson2022_Fig3acd.jpg	Erickson	Nature	2022	608	360-367	10.1038/s41586-022-05023-2	Fig. 3a,c,d	CC BY 4.0	cropped and downscaled; panel b blanked
+g_cnv	published/g_cnv_2_Hu2024_ExtDataFig10fgh.jpg	Hu	Nature Genetics	2024	56	442-457	10.1038/s41588-024-01662-5	Extended Data Fig. 10f-h	CC BY 4.0	cropped and downscaled
+g_cnv	published/g_cnv_3_Russell2024_Fig4cd.png	Russell	Nature	2024	625	101-109	10.1038/s41586-023-06837-4	Fig. 4c,d	CC BY 4.0	cropped and downscaled; panels c and d restacked
+g_svg	published/g_svg_1_Ninh2024_Fig1egikm.jpg	Ninh	Nature	2024	633	174-181	10.1038/s41586-024-07806-1	Fig. 1e,g,i,k,m	CC BY 4.0	cropped and downscaled
+g_svg	published/g_svg_2_Erickson2026_ExtDataFig5ab.jpg	Erickson	Nature Genetics	2026	58	2645-2659	10.1038/s41588-026-02748-y	Extended Data Fig. 5a,b	CC BY 4.0	cropped and downscaled
+g_svg	published/g_svg_3_Palla2022_Fig4abc.jpg	Palla	Nature Methods	2022	19	171-178	10.1038/s41592-021-01358-2	Fig. 4a-c	CC BY 4.0	cropped and downscaled
+g_hotspot	published/g_hotspot_1_Withnell2024_Fig2.jpg	Withnell	Genome Biology	2024	25	289	10.1186/s13059-024-03428-y	Fig. 2	CC BY 4.0	cropped and downscaled; whole figure, not cropped
+g_hotspot	published/g_hotspot_2_Miyoshi2024_Fig7de.png	Miyoshi	Nature Genetics	2024	56	2704-2717	10.1038/s41588-024-01961-x	Fig. 7d,e	CC BY 4.0	cropped and downscaled
+g_hotspot	published/g_hotspot_3_Saarenpaa2024_Fig3bc.jpg	Saarenpää	Nature Biotechnology	2024	42	1384-1393	10.1038/s41587-023-01979-2	Fig. 3b,c	CC BY 4.0	cropped and downscaled
+g_nmf	published/g_nmf_1_Franzen2024_Fig2abd.jpg	Franzén	Nature Genetics	2024	56	1725-1736	10.1038/s41588-024-01819-2	Fig. 2a,b,d	CC BY 4.0	cropped and downscaled; panels e and f and the letter of panel c blanked
+g_nmf	published/g_nmf_2_Das2025_ExtDataFig2g.jpg	Das	Nature	2025	637	1198-1206	10.1038/s41586-024-08247-6	Extended Data Fig. 2g	CC BY 4.0	cropped and downscaled
+g_nmf	published/g_nmf_3_Townes2023_Fig6ab.jpg	Townes	Nature Methods	2023	20	229-238	10.1038/s41592-022-01687-w	Fig. 6a,b	CC BY 4.0	cropped and downscaled
+g_subtype	published/g_subtype_1_Fu2024_Fig6abc.png	Fu	Genome Biology	2024	25	164	10.1186/s13059-024-03299-3	Fig. 6a-c	CC BY 4.0	cropped and downscaled
+g_subtype	published/g_subtype_2_McGregor2026_Fig4b.png	McGregor	Nature	2026	649	703-712	10.1038/s41586-025-09744-y	Fig. 4b	CC BY 4.0	cropped and downscaled
+g_subtype	published/g_subtype_3_Klughammer2024_Fig6def.png	Klughammer	Nature Medicine	2024	30	3236-3249	10.1038/s41591-024-03215-z	Fig. 6d-f	CC BY 4.0	cropped and downscaled; stray labels from panel c blanked
+g_tendency	published/g_tendency_1_Wu2023_Fig3efg.png	Wu	Cell Research	2023	33	585-603	10.1038/s41422-023-00831-1	Fig. 3e-g	CC BY 4.0	cropped and downscaled
+g_tendency	published/g_tendency_2_Franzen2024_Fig3cd.png	Franzén	Nature Genetics	2024	56	1725-1736	10.1038/s41588-024-01819-2	Fig. 3c,d	CC BY 4.0	cropped and downscaled; a fragment of the neighbouring panel e blanked
+g_tendency	published/g_tendency_3_McGregor2026_Fig1ef.png	McGregor	Nature	2026	649	703-712	10.1038/s41586-025-09744-y	Fig. 1e,f	CC BY 4.0	cropped and downscaled; a colour bar belonging to panels c and d blanked

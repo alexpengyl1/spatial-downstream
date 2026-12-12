@@ -2,6 +2,22 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added / 新增
+- `docs/figure_gallery.md` and `docs/figure_gallery.zh-CN.md`: a code-to-figure gallery. For each of 17 analyses it gives the script and key code, example output from the simulated test data, what the figure answers, and three matching panels from published papers with the authors' conclusion, their method and how it differs from the script.
+  代码和文献图对照：17 类分析各一节，包括脚本和关键代码、模拟数据的示例输出、这张图回答什么问题，以及 3 张已发表文章里的同类图（作者的结论、方法、和本脚本的差别）。
+- `docs/gallery/published/`: the published panels, cropped from CC BY 4.0 articles; `docs/gallery/SOURCES.tsv` lists the source, figure number, licence and modification of each. These panels are not covered by the MIT licence.
+  文献图截取自 CC BY 4.0 文章，出处、图号、许可和修改说明见 `SOURCES.tsv`；这些图不在 MIT 许可范围内。
+- `docs/gallery/example/`: example outputs of the scripts on the simulated data.
+- `import_rctd.py` now writes `rctd_props.png`, a map of the RCTD proportion of each cell type per sample (the RCTD route previously produced no figure of the deconvolution result).
+  `import_rctd.py` 新增输出 `rctd_props.png`：每个样本、每类细胞的 RCTD 比例图（此前 RCTD 路线没有去卷积结果的图）。
+- README (both languages) and `SKILL.md` link to the gallery and list, per analysis, the output figures and the question they answer.
+
+### Fixed / 修正
+- `envs/spatial-py.yml`: pin `setuptools<81`. A fresh install on 2026-12-12 pulled setuptools 84, which no longer ships `pkg_resources`; `xarray-schema` (imported through squidpy → spatialdata) still needs it, so `import squidpy` failed.
+  全新安装时 setuptools 84 已去掉 `pkg_resources`，导致 `import squidpy` 失败，现固定 `setuptools<81`。
+
 ## [1.0.0] – 2026-10-19
 
 ### Added / 新增

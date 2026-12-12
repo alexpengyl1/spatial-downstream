@@ -58,6 +58,12 @@ bash "$SKILL_DIR"/pipelines/P1_lowres_scrna.sh
 | F 通讯 | `F_communication/lr_spatial_liana.py`（所有 RNA 平台）<br>`ligrec_neighborhood.py`（单细胞级）<br>`commot_flow.py`（低精度、看方向） | Py | `05_niche.h5ad` → 图和表 |
 | G 个性化 | `G_special/cnv_infercnvpy.py`、`svg_moran.py`、`hotspot_getis.py`、`nmf_programs.py`、`nmf_subtype.py`、`spatial_tendency_soapy.py` | Py | `05_niche.h5ad` → 图和表 |
 
+每个模块出什么图、图怎么读、对应文章里的哪类图，见 `docs/figure_gallery.zh-CN.md`（英文版 `docs/figure_gallery.md`）。17 类分析每类一节（B 聚类，C1 去卷积，C2 细胞注释，D1 空间域，D2 niche，E1 MISTy，E2 邻域富集，E3 组间邻域差异，F1 空间配受体，F2 邻域内配受体，F3 COMMOT，G1 CNV，G2 SVG，G3 热点，G4 NMF 程序，G5 空间亚型，G6 空间趋势），每节有关键代码、模拟数据跑出的示例图、「这张图回答什么问题」和 3 张高分文章里的同类图（CC BY 4.0，出处见 `docs/gallery/SOURCES.tsv`）。下面几种情况先查这份文档：
+
+- 用户只说了想回答的生物学问题（「哪些细胞挨在一起」「肿瘤边界往外怎么变」），要帮他选分析：按文档总表从问题找到脚本。
+- 用户问「文章里这种图是怎么做的」或给了一张文献图想复现：找到同类的一节，说明用哪个脚本，以及文献做法和本脚本的差别。
+- 向用户解释跑出来的结果图：按对应一节的读图方法说明，可以给出文献图作参照。示例图来自模拟数据，只说明图的样式，不要当成真实结果引用。
+
 ## 使用示例：4 个 Visium 样本 + 单细胞参考
 
 用户的请求：
@@ -94,7 +100,7 @@ T2	Treated	/data/visium/T2/outs
 
 | 问题 | 看哪里（都在 `results/`） |
 |---|---|
-| 每个 spot 里有哪些细胞 | `03_annotated.h5ad` 的 `obsm['cell_props']`；RCTD 报告 `reports/run_rctd.html` |
+| 每个 spot 里有哪些细胞 | `rctd_props.png`（每类细胞的比例图）；`03_annotated.h5ad` 的 `obsm['cell_props']`；RCTD 报告 `reports/run_rctd.html` |
 | 有哪几类微环境，各由什么细胞组成 | `niche_composition_heatmap.png`、`spatial_niche.png` |
 | 各样本里每个 niche 占多少，对照和处理比 | `niche_by_sample.csv`、`niche_by_sample.png` |
 | 同一个 niche 在不同样本里的细胞组成 | `niche_composition_by_sample.csv` |

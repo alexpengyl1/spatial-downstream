@@ -1,7 +1,8 @@
 # 模块 C · 第 3 步（共 3 步）：把 R 的 RCTD 结果读回 AnnData   [文件 → Python]
 # 对应课程：第4、5、13课
 # 结果：obsm['cell_props']（细胞类型比例，低精度平台后续的 niche / 共定位 / 通讯都用它），
-#       obs['cell_type']（主导细胞类型；doublet 模式用 RCTD 的 first_type）
+#       obs['cell_type']（主导细胞类型；doublet 模式用 RCTD 的 first_type）；
+#       图 rctd_props.png（每类细胞的比例在切片上的分布，对应文章里常见的去卷积丰度图）
 # 注意：RCTD 会丢掉 UMI 太少的 spot，这里只保留有结果的 spot。
 
 # %%
@@ -9,8 +10,10 @@
 # 输入：无
 # 输出：无
 from pathlib import Path
+import matplotlib.pyplot as plt
 import pandas as pd
 import scanpy as sc
+import squidpy as sq
 import yaml
 
 # %%
@@ -39,6 +42,16 @@ if cfg["rctd_mode"] == "doublet":
     results = pd.concat([pd.read_csv(f, index_col=0) for f in (out_dir / "rctd" / "spatial").glob("*/results_df.csv")])
     adata.obs["cell_type"] = results.loc[adata.obs_names, "first_type"].astype("category")
 adata.obs["cell_type"].value_counts()
+
+# %%
+# 步骤：画每类细胞的比例在切片上的分布（每行一个样本，每列一类细胞；画在副本上，保存的 h5ad 不多出这些列）
+# 输入：adata.obsm['cell_props']
+# 输出：图 results/rctd_props.png
+plot_data = adata.copy()
+prop_columns = [f"prop_{cell_type}" for cell_type in plot_data.obsm["cell_props"].columns]
+plot_data.obs[prop_columns] = plot_data.obsm["cell_props"].to_numpy()
+sq.pl.spatial_scatter(plot_data, color=prop_columns, library_key="sample", spatial_key="spatial_um", shape=None, cmap="magma", ncols=len(prop_columns))
+plt.savefig(out_dir / "rctd_props.png", bbox_inches="tight")
 
 # %%
 # 步骤：保存

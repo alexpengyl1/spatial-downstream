@@ -145,6 +145,32 @@ The rules below were checked against how the original example scripts handle sam
 | Single sample (set `sample` at the top of the script and rerun) | COMMOT signal flow, spatial trends (SOAPy) | Optimal transport and region masks only make sense within one section. |
 | Requires several samples | group differences in neighbourhood enrichment (`diff_nhood.py`); sample-level tests on `niche_composition_by_sample.csv` | Samples are the replicates, so you need at least 2 groups with 2 samples each; 3 per group is more reliable. |
 
+### What each step draws, and the matching published figures
+
+[`docs/figure_gallery.md`](docs/figure_gallery.md) matches every analysis to figures in published papers. Each section covers four things: which script and which lines of code draw the figure; what the script's output looks like (figures actually produced from the simulated data); what biological question the figure answers and how to read it; and what the same kind of figure looks like in high-impact papers, what the authors concluded, and how their method differs from the script. Every analysis has three published panels, all cropped from articles published under CC BY 4.0 (*Nature*, *Cell*, *Nature Genetics*, *Nature Medicine* and others); sources are listed in [`docs/gallery/SOURCES.tsv`](docs/gallery/SOURCES.tsv).
+
+| No. | Analysis | Output figures (under `results/`) | Question answered |
+|---|---|---|---|
+| [B](docs/figure_gallery.md#b_cluster) | QC, clustering, and clusters on the tissue | `umap_leiden.png`, `spatial_leiden.png` | Do the data reproduce known tissue architecture? |
+| [C1](docs/figure_gallery.md#c_deconv) | Deconvolution: where each cell type sits | `rctd_props.png` (cell2location: `c2l_abundance.png`) | Where is each cell type on the section? |
+| [C2](docs/figure_gallery.md#c_celltype) | Cell-type map on single-cell-resolution platforms | `spatial_cell_type.png`, `marker_scores.png` | What type is each cell, and where is it? |
+| [D1](docs/figure_gallery.md#d_domain) | Spatial domains | `spatial_domain.png` | Which tissue compartments make up the section? |
+| [D2](docs/figure_gallery.md#d_niche) | Cell niches / cellular neighbourhoods (CN, RCN) | `niche_composition_heatmap.png`, `spatial_niche.png`, `niche_by_sample.png` | Which cells live together, and how much of each group does each microenvironment occupy? |
+| [E1](docs/figure_gallery.md#e_misty) | Cell-type colocalisation (MISTy) | `misty_juxta_mean.png` | Which cell types colocalise in spot data? |
+| [E2](docs/figure_gallery.md#e_nhood) | Neighbourhood enrichment and co-occurrence | `nhood_enrichment_mean.png`, `co_occurrence_<sample>.png` | Which cell types are neighbours more or less often than chance? |
+| [E3](docs/figure_gallery.md#e_diffnhood) | Neighbourhood differences between two groups | `diff_nhood.png` | Does adjacency change between two groups? |
+| [F1](docs/figure_gallery.md#f_liana) | Spatially constrained ligand–receptor co-expression (LIANA+) | `lr_local_top.png` | Where on the tissue are ligand and receptor co-expressed? |
+| [F2](docs/figure_gallery.md#f_ligrec) | Ligand–receptor dot plot within the neighbourhood of a target cell type | `ligrec_<target>.png` | Which signals may neighbouring cell types use? |
+| [F3](docs/figure_gallery.md#f_commot) | Direction of signalling (COMMOT) | `commot_<pathway>.png` | In which direction does the signal travel? |
+| [G1](docs/figure_gallery.md#g_cnv) | Spatial CNV: tumour versus normal regions and clone distribution | `cnv_heatmap.png`, `spatial_cnv.png` | Where is the tumour, how many clones are there, and where is each? |
+| [G2](docs/figure_gallery.md#g_svg) | Spatially variable genes (Moran's I) | `svg_top.png` | Which genes have spatial structure? |
+| [G3](docs/figure_gallery.md#g_hotspot) | Hotspots (Getis-Ord Gi*) and distances between hotspots | `hotspot.png`, `hotspot_distance.png` | Where does a feature cluster significantly, and how far apart are two kinds of hotspot? |
+| [G4](docs/figure_gallery.md#g_nmf) | NMF expression programs | `spatial_nmf.png`, `nmf_by_niche.png` | Which functional programs exist, and where is each active? |
+| [G5](docs/figure_gallery.md#g_subtype) | Spatial subtypes of one cell type by microenvironment | `subtype_nhood.png`, `spatial_subtype.png` | Does one cell type split into subtypes by microenvironment? |
+| [G6](docs/figure_gallery.md#g_tendency) | Spatial trend: change with distance from a boundary | `tendency_gene_clusters.png` | How do expression and composition change with distance from a structure? |
+
+Each number links to its section. COMMOT and spatial trend need separate environments and CNV needs real whole-transcriptome data, so these three steps have published panels but no example output.
+
 ## 4. Quick start
 
 ### Install the skill (Claude Code or Codex)
@@ -219,7 +245,7 @@ These files in `results/` answer the question:
 
 | Question | Where to look |
 |---|---|
-| Which cells are in each spot? | `obsm['cell_props']` in `03_annotated.h5ad`; the RCTD report `reports/run_rctd.html` |
+| Which cells are in each spot? | `rctd_props.png` (proportion map per cell type); `obsm['cell_props']` in `03_annotated.h5ad`; the RCTD report `reports/run_rctd.html` |
 | Which micro-environments (niches) exist, and what are they made of? | `niche_composition_heatmap.png`, `spatial_niche.png` |
 | How much of each sample does each niche cover, control vs treated? | `niche_by_sample.csv`, `niche_by_sample.png` |
 | Does the same niche have a different make-up in different samples? | `niche_composition_by_sample.csv` |
@@ -256,7 +282,7 @@ spatial-downstream/
 │   ├── G_special/               CNV, SVG, hotspots, NMF, subtypes, spatial trends
 │   ├── bridge/                  R ↔ Python exchange
 │   └── Z_provenance/            config validation, provenance record
-├── docs/                        pipeline diagrams (SVG) and make_figures.py
+├── docs/                        pipeline diagrams (SVG) and make_figures.py; figure_gallery: code-to-figure gallery, images in gallery/
 ├── assets/                      config presets (configs/P*.yaml), templates
 ├── schemas/                     config JSON Schema, AnnData data contract
 ├── envs/                        pinned Python env, R installer, tested versions
@@ -321,3 +347,5 @@ Cite this package with the metadata in [`CITATION.cff`](CITATION.cff), and cite 
 To get a DOI, enable the Zenodo integration for the GitHub repository and publish a release tagged `v1.0.0`, then add the DOI to `CITATION.cff` and `codemeta.json`.
 
 Licence: [MIT](LICENSE). Copyright © 2026 Yueling Peng. Anyone may use, copy, modify and redistribute this package for any purpose, including commercial use, as long as the copyright and licence notice is kept.
+
+Exception: the published figure panels in [`docs/gallery/published/`](docs/gallery/published/) are cropped from articles published under CC BY 4.0. Copyright stays with the original authors; the panels are used under CC BY 4.0 and are not covered by the MIT licence. The source, figure number and any modification of each panel are listed in [`docs/gallery/SOURCES.tsv`](docs/gallery/SOURCES.tsv); keep the attribution when reusing them.

@@ -145,6 +145,32 @@
 | 单样本（改脚本顶部的 `sample`，逐个运行） | COMMOT 信号流向、空间趋势（SOAPy） | 最优传输和区域掩膜只在一张切片内有意义。 |
 | 需要多个样本 | 组间邻域差异（`diff_nhood.py`）；用 `niche_composition_by_sample.csv` 做样本水平的检验 | 样本是重复单位，至少要 2 组、每组 2 个样本；每组 3 个以上更可靠。 |
 
+### 每一步出什么图，对应文章里的哪类图
+
+[`docs/figure_gallery.zh-CN.md`](docs/figure_gallery.zh-CN.md) 把每一类分析和已发表文章里的图对应起来，每一节说明四件事：这张图由哪个脚本、哪几行代码画出来；脚本的输出长什么样（用模拟数据实际跑出来的图）；这张图回答什么生物学问题、怎么读；高分文章里同类的图是什么样、作者得出了什么结论、他们的做法和本脚本差在哪里。每类分析配 3 张文献图，全部截取自以 CC BY 4.0 许可发表的文章（*Nature*、*Cell*、*Nature Genetics*、*Nature Medicine* 等），出处见 [`docs/gallery/SOURCES.tsv`](docs/gallery/SOURCES.tsv)。
+
+| 编号 | 分析 | 输出图（`results/` 下） | 回答的问题 |
+|---|---|---|---|
+| [B](docs/figure_gallery.zh-CN.md#b_cluster) | 质控、聚类，聚类在切片上的分布 | `umap_leiden.png`、`spatial_leiden.png` | 数据能不能复现已知的组织结构 |
+| [C1](docs/figure_gallery.zh-CN.md#c_deconv) | 去卷积：每类细胞在切片上的分布 | `rctd_props.png`（cell2location：`c2l_abundance.png`） | 每类细胞在切片的什么位置 |
+| [C2](docs/figure_gallery.zh-CN.md#c_celltype) | 单细胞级平台的细胞类型注释图 | `spatial_cell_type.png`、`marker_scores.png` | 每个细胞是什么类型、在哪里 |
+| [D1](docs/figure_gallery.zh-CN.md#d_domain) | 空间域 | `spatial_domain.png` | 切片可以分成哪几个组织分区 |
+| [D2](docs/figure_gallery.zh-CN.md#d_niche) | 细胞 niche / 细胞邻域（CN、RCN） | `niche_composition_heatmap.png`、`spatial_niche.png`、`niche_by_sample.png` | 哪些细胞总是住在一起；这些微环境在各组占多少 |
+| [E1](docs/figure_gallery.zh-CN.md#e_misty) | 细胞类型共定位（MISTy） | `misty_juxta_mean.png` | spot 数据里哪些细胞类型共定位 |
+| [E2](docs/figure_gallery.zh-CN.md#e_nhood) | 邻域富集和共现 | `nhood_enrichment_mean.png`、`co_occurrence_<样本>.png` | 哪些细胞类型相邻得比随机更多或更少 |
+| [E3](docs/figure_gallery.zh-CN.md#e_diffnhood) | 两组之间的邻域差异 | `diff_nhood.png` | 相邻关系在两组之间变没变 |
+| [F1](docs/figure_gallery.zh-CN.md#f_liana) | 空间约束的配体–受体共表达（LIANA+） | `lr_local_top.png` | 配体和受体在组织的哪一块共表达 |
+| [F2](docs/figure_gallery.zh-CN.md#f_ligrec) | 目标细胞邻域内的配体–受体点图 | `ligrec_<目标细胞>.png` | 相邻的两类细胞可能通过哪条信号对话 |
+| [F3](docs/figure_gallery.zh-CN.md#f_commot) | 信号流向（COMMOT） | `commot_<通路>.png` | 信号往哪个方向走 |
+| [G1](docs/figure_gallery.zh-CN.md#g_cnv) | 空间 CNV：区分肿瘤和正常区域、看克隆分布 | `cnv_heatmap.png`、`spatial_cnv.png` | 哪里是肿瘤，有几个克隆，各在哪里 |
+| [G2](docs/figure_gallery.zh-CN.md#g_svg) | 空间可变基因（Moran's I） | `svg_top.png` | 哪些基因的表达有空间结构 |
+| [G3](docs/figure_gallery.zh-CN.md#g_hotspot) | 热点分析（Getis-Ord Gi*）和热点之间的距离 | `hotspot.png`、`hotspot_distance.png` | 某个特征在哪里显著聚集；两种热点离多远 |
+| [G4](docs/figure_gallery.zh-CN.md#g_nmf) | NMF 表达程序 | `spatial_nmf.png`、`nmf_by_niche.png` | 组织里有哪些功能程序，各在哪里活跃 |
+| [G5](docs/figure_gallery.zh-CN.md#g_subtype) | 按微环境给一类细胞分空间亚型 | `subtype_nhood.png`、`spatial_subtype.png` | 同一类细胞是否因微环境不同而分成亚型 |
+| [G6](docs/figure_gallery.zh-CN.md#g_tendency) | 空间趋势：随离边界的距离如何变化 | `tendency_gene_clusters.png` | 离某个结构越远，表达和细胞组成怎么变 |
+
+点编号可以跳到对应的一节。COMMOT 和空间趋势需要单独的环境，CNV 需要真实的全转录组数据，所以这三步只有文献图，没有示例输出。
+
 ## 4. 快速开始
 
 ### 安装 skill（Claude Code 和 Codex 都可以）
@@ -219,7 +245,7 @@ T2	Treated	/data/visium/T2/outs
 
 | 问题 | 看哪里 |
 |---|---|
-| 每个 spot 里有哪些细胞？ | `03_annotated.h5ad` 的 `obsm['cell_props']`；RCTD 报告 `reports/run_rctd.html` |
+| 每个 spot 里有哪些细胞？ | `rctd_props.png`（每类细胞的比例图）；`03_annotated.h5ad` 的 `obsm['cell_props']`；RCTD 报告 `reports/run_rctd.html` |
 | 有哪几类微环境（niche），各由什么细胞组成？ | `niche_composition_heatmap.png`、`spatial_niche.png` |
 | 每个样本里各 niche 占多少，对照和处理有什么不同？ | `niche_by_sample.csv`、`niche_by_sample.png` |
 | 同一个 niche 在不同样本里组成一样吗？ | `niche_composition_by_sample.csv` |
@@ -256,7 +282,7 @@ spatial-downstream/
 │   ├── G_special/               CNV、SVG、热点、NMF、亚型、空间趋势
 │   ├── bridge/                  R ↔ Python 数据交换
 │   └── Z_provenance/            配置检查、溯源记录
-├── docs/                        流程图（SVG）和生成脚本 make_figures.py
+├── docs/                        流程图（SVG）和生成脚本 make_figures.py；figure_gallery：代码和文献图对照，图片在 gallery/
 ├── assets/                      配置预设（configs/P*.yaml）、模板
 ├── schemas/                     配置的 JSON Schema、AnnData 数据约定
 ├── envs/                        固定版本的 Python 环境、R 安装脚本、测试过的版本表
@@ -321,3 +347,5 @@ bash "$SKILL_DIR"/tests/run_tests.sh /path/to/work_dir
 获取 DOI：在 GitHub 仓库上打开 Zenodo 集成，发布标签为 `v1.0.0` 的版本，再把 DOI 填回 `CITATION.cff` 和 `codemeta.json`。
 
 许可证：[MIT](LICENSE)。版权所有 © 2026 Yueling Peng。任何人都可以免费使用、复制、修改和再分发，包括商用，只要保留版权和许可声明。
+
+例外：[`docs/gallery/published/`](docs/gallery/published/) 里的文献图截取自以 CC BY 4.0 许可发表的文章，版权归原作者所有，按 CC BY 4.0 使用，不在 MIT 许可范围内。每张图的出处、图号和修改说明见 [`docs/gallery/SOURCES.tsv`](docs/gallery/SOURCES.tsv)，转载时请保留出处。
