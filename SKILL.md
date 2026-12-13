@@ -26,7 +26,7 @@ description: 空间转录组 / 空间蛋白组下游分析流程（Visium、Visi
 | P6 `pipelines/P6_imaging_noref.sh` | 成像型单细胞，无参考 | 同上 | 按聚类 marker 注释 | 无 |
 | P7 `pipelines/P7_protein.sh` | 空间蛋白组 | CODEX、IMC、mIHC、MIBI | marker + 人工核对 | 无 |
 
-每套流程跑哪些步骤，见 `README.zh-CN.md` 第 3 节的对照表；流程图在 `docs/`，分三层：图 1 `decision_zh.svg`（根据数据选出 P1–P7 中的一套）→ 图 2 `steps_zh.svg`（七套流程每一步用什么、哪些不适用）→ 图 3 `P1…P7_zh.svg`（单套流程的详细步骤，每一步标出读什么、写什么）；图 4 `dataflow_zh.svg` 说明 01–05 各阶段文件的字段和下游脚本读哪一部分；英文版为 `_en`；向用户介绍流程时可以直接给图。改了流程后用 `python docs/make_figures.py` 重新生成。
+每套流程跑哪些步骤，见 `README.zh-CN.md` 第 3 节的对照表；流程图在 `docs/`：总览 `overview_zh.svg`（一张图看全：主线 → `05_niche.h5ad` → 下游三个模块，编号 E1–G6 和 figure_gallery 相同），然后分三层：图 1 `decision_zh.svg`（根据数据选出 P1–P7 中的一套）→ 图 2 `steps_zh.svg`（七套流程每一步用什么、哪些不适用）→ 图 3 `P1…P7_zh.svg`（单套流程的详细步骤，每一步标出读什么、写什么）；图 4 `dataflow_zh.svg` 说明 01–05 各阶段文件的字段和下游脚本读哪一部分；英文版为 `_en`；向用户介绍流程时可以直接给图。改了流程后用 `python docs/make_figures.py` 重新生成。
 
 ## 第二步：建项目
 

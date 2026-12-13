@@ -6,6 +6,10 @@ Downstream pipelines for spatial transcriptomics and spatial proteomics. For eve
 
 Keywords: spatial transcriptomics, spatial proteomics, Visium, Visium HD, Stereo-seq, Slide-seq, Xenium, CosMx, MERSCOPE, CODEX, IMC, deconvolution, RCTD, cell2location, label transfer, spatial domain, BANKSY, CellCharter, cell niche, cellular neighbourhood, neighbourhood enrichment, MISTy, ligand–receptor, LIANA+, COMMOT, spatial CNV, scanpy, squidpy, FAIR.
 
+![Overview: from raw data to downstream analysis](docs/overview_en.svg)
+
+**Overview.** The top row is the backbone shared by all seven pipelines (loading, QC and clustering, annotation, spatial domains and niches) and ends in `05_niche.h5ad`; every downstream analysis starts from that file and is grouped into three module cards. Colours mean the same thing in every figure: blue is the upstream backbone, green is spatial structure, pink is neighbourhoods and co-localisation, purple is communication, teal is the special analyses, orange marks the key output file and "with reference", coral marks R steps, and grey is used for config, provenance and steps that do not apply. The codes E1–G6 are fixed and match the sections of the [code-to-figure gallery](docs/figure_gallery.md).
+
 ## 1. Why this skill exists
 
 Two things make downstream spatial analysis confusing.
@@ -20,7 +24,7 @@ Each step is a short top-to-bottom script split into `# %%` cells, so it runs in
 
 ## 2. Choose a pipeline
 
-The documentation has four figures, from coarse to fine:
+Besides the overview at the top, the documentation has four figures, from coarse to fine:
 
 | Figure | File | Question it answers |
 |---|---|---|
@@ -54,7 +58,7 @@ Details and caveats for each case: [`references/decision_guide.md`](references/d
 
 ## 3. What each pipeline runs
 
-**Figure 2 · step-by-step overview of all seven pipelines.** Columns are data types and rows are steps in run order. Solid boxes run by default, dashed boxes are optional, grey boxes do not apply (the reason is written in the box), and a red "R" badge marks an R step.
+**Figure 2 · step-by-step overview of all seven pipelines.** Columns are data types and rows are steps in run order. Solid boxes run by default, dashed boxes are optional, grey boxes do not apply (the reason is written in the box), and a red "R" badge marks an R step. The colour of a row shows its module, as in the overview.
 
 ![Figure 2: step-by-step overview](docs/steps_en.svg)
 
@@ -84,7 +88,7 @@ The same information as a table:
 
 ### Figure 3 · single-pipeline diagrams
 
-Each diagram below is one column of Figure 2 drawn in detail. Under every step, "reads" is the part of the previous file the step uses and "writes" is the file it produces. Solid step badges run by default and dashed ones are optional. Blue marks Python steps, red marks R steps, yellow marks key outputs and the scRNA-seq reference, and grey is used for config, provenance and steps that do not apply. To regenerate the figures, run `python docs/make_figures.py`.
+Each diagram below is one column of Figure 2 drawn in detail. Under every step, "reads" is the part of the previous file the step uses and "writes" is the file it produces. Solid step badges run by default and dashed ones are optional. Colours show modules, as in the overview; coral marks R steps, orange marks key outputs and "with reference", and grey is used for config, provenance and steps that do not apply. The codes of downstream steps (E1–G6) are fixed, so the codes within one pipeline are not always consecutive. To regenerate the figures, run `python docs/make_figures.py`.
 
 <details><summary><b>P1</b> · Low-resolution + scRNA-seq reference</summary>
 

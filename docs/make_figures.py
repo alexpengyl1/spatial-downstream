@@ -1,6 +1,6 @@
 # 生成流程图（SVG，中英文各一份）/ Generate pipeline figures (SVG, English and Chinese)
-# 运行 / usage：python docs/make_figures.py   → 图 1 decision_*、图 2 steps_*、图 3 P1…P7_*、图 4 dataflow_*（en / zh，SVG）
-# 风格参考 pysc 的流程图；配色为低饱和度的 BioRender 风格。只用标准库，不需要额外安装。
+# 运行 / usage：python docs/make_figures.py   → 总览 overview_*、图 1 decision_*、图 2 steps_*、图 3 P1…P7_*、图 4 dataflow_*（en / zh，SVG）
+# 配色和结构与 pysc 的思维导图一致：白底圆角卡片、彩色页眉、圆形图标、带色编号；颜色表示模块（见 PALETTE）。只用标准库，不需要额外安装。
 
 # %%
 # 步骤：导入、输出目录、配色和字体
@@ -10,19 +10,24 @@ from pathlib import Path
 from html import escape
 
 OUT = Path(__file__).resolve().parent
-FONT = "-apple-system,'PingFang SC','Noto Sans CJK SC','Segoe UI','Helvetica Neue',Arial,sans-serif"
-# 四种颜色：蓝、红、黄 + 中性灰（低饱和度 BioRender 风格）；每种颜色只取同一色相的深浅几档
-BLUE = ("#5E81AC", "#EAF0F7")                  # 蓝：Python 分析步骤
-RED = ("#C47A72", "#F8EAE8")                   # 红：R 步骤（RCTD、BANKSY）
-YELLOW = ("#C9A24A", "#FAF3DE")                # 黄：关键输出文件、"有单细胞参考"
-YELLOW_DARK = "#86692A"                        # 黄深一档：黄底上的文字
-GREY = ("#7D8A99", "#EEF1F4")                  # 灰：输入、配置、溯源、不适用、连线
-GREY_DARK, GREY_LINE = "#3B4252", "#D8DEE6"    # 灰的深浅两档：正文文字、边框
-TEXT, SUB, BORDER, CANVAS = GREY_DARK, GREY[0], GREY_LINE, "#FFFFFF"
+FONT = "'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',-apple-system,'Helvetica Neue',Arial,sans-serif"
+# 配色取自 pysc 的思维导图：每种颜色是（主色，浅底色）；颜色表示模块，所有图里含义相同
+BLUE = ("#4A90E2", "#EAF3FC")                  # 蓝：上游主线（A 读入、B 质控聚类、C 注释）
+GREEN = ("#4FAE6A", "#EAF7EE")                 # 绿：D 空间结构（空间域、niche）
+PINK = ("#E06C9F", "#FCEEF5")                  # 粉：E 邻域与共定位
+PURPLE = ("#8E6BD8", "#F1ECFB")                # 紫：F 细胞通讯
+TEAL = ("#2BB3A3", "#E6F7F5")                  # 青：G 个性化分析
+ORANGE = ("#E89B2D", "#FEF5E6")                # 橙：关键输出文件（05_niche.h5ad）、"有单细胞参考"
+ORANGE_DARK, ORANGE_TITLE, ORANGE_PALE = "#A0701F", "#8A5A12", "#FFFBF3"   # 橙底上的文字、文件名、下游大框的底色
+CORAL = ("#F27C6B", "#FDEEEC")                 # 珊瑚红：R 步骤（RCTD、BANKSY）
+GREY = ("#64748B", "#F1F5F9")                  # 灰蓝：输入、配置、溯源、不适用、连线
+GREY_DARK, GREY_LINE, CHEVRON = "#2D3748", "#E2E8F0", "#A0AEC0"            # 正文文字、边框、步骤之间的箭头
+TEXT, SUB, BORDER, CANVAS = GREY_DARK, "#718096", GREY_LINE, "#FFFFFF"
 PALETTE = {
-    "input": GREY, "Z": GREY, "R": RED,
-    "A": BLUE, "B": BLUE, "C": BLUE, "D": BLUE, "E": BLUE, "F": BLUE, "G": BLUE, "Py": BLUE,
-    "acc": YELLOW,
+    "input": GREY, "Z": GREY, "Py": GREY, "R": CORAL,
+    "A": BLUE, "B": BLUE, "C": BLUE, "D": GREEN, "E": PINK, "F": PURPLE, "G": TEAL,
+    "lane": BLUE, "joint": BLUE,               # 数据类型（图 1、图 2 的列）；"多样本联合"标签
+    "acc": ORANGE,
 }
 
 # %%
@@ -35,22 +40,24 @@ def width_of(s, size):
 def text(x, y, s, size=14, weight=400, fill=TEXT, anchor="start"):
     return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" font-weight="{weight}" fill="{fill}" text-anchor="{anchor}">{escape(s)}</text>'
 
-def rect(x, y, w, h, fill=CANVAS, stroke=BORDER, rx=16, sw=1.5, dash=None, shadow=False):
+def rect(x, y, w, h, fill=CANVAS, stroke=BORDER, rx=16, sw=1.2, dash=None, shadow=False):
     extra = f' stroke-dasharray="{dash}"' if dash else ""
     filt = ' filter="url(#shadow)"' if shadow else ""
     return f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{extra}{filt}/>'
 
-def pill(x, y, label, key, size=12, solid=False, dashed=False):
+def pill(x, y, label, key, size=12, solid=False, dashed=False, square=False, plain=False):
+    # square：圆角矩形（步骤编号用，和 pysc 的编号一样）；plain：只有浅底色、没有边框（卡片左上角的分区标签）
     color, light = PALETTE[key]
     w = width_of(label, size) + 18
     fill, fg = (color, "#FFFFFF") if solid else (light, color)
     dash = ' stroke-dasharray="3 3"' if dashed else ""
-    svg = (f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{size + 10}" rx="{(size + 10) / 2}" fill="{fill}" stroke="{color}" stroke-width="1"{dash}/>'
-           + text(x + w / 2, y + size + 3, label, size, 600, fg, "middle"))
+    stroke = "none" if plain else color
+    svg = (f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{size + 10}" rx="{6 if square else (size + 10) / 2}" fill="{fill}" stroke="{stroke}" stroke-width="1"{dash}/>'
+           + text(x + w / 2, y + size + 3, label, size, 700 if (square or plain) else 600, fg, "middle"))
     return svg, w
 
 def chevron(x, y):
-    return f'<path d="M{x - 5},{y - 9} L{x + 4},{y} L{x - 5},{y + 9}" fill="none" stroke="{GREY[0]}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+    return f'<path d="M{x - 5},{y - 9} L{x + 4},{y} L{x - 5},{y + 9}" fill="none" stroke="{CHEVRON}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
 
 def arrow_down(x, y1, y2, color=GREY[0]):
     return (f'<line x1="{x}" y1="{y1}" x2="{x}" y2="{y2 - 9}" stroke="{color}" stroke-width="2"/>'
@@ -58,8 +65,8 @@ def arrow_down(x, y1, y2, color=GREY[0]):
 
 def icon(kind, cx, cy, key, r=26):
     color, light = PALETTE[key]
-    s = f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{light}" stroke="{color}" stroke-width="1.8"/>'
-    g = f'<g fill="none" stroke="{color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate({cx},{cy})">'
+    s = f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{light}" stroke="{color}" stroke-width="1.2"/>'
+    g = f'<g fill="none" stroke="{color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" transform="translate({cx},{cy})">'
     glyph = {
         "data": '<ellipse cx="0" cy="-7" rx="10" ry="4"/><path d="M-10,-7 v14 a10,4 0 0 0 20,0 v-14"/><path d="M-10,0 a10,4 0 0 0 20,0"/>',
         "check": '<rect x="-10" y="-11" width="20" height="22" rx="3"/><path d="M-5,0 l3.5,3.5 l6.5,-7"/>',
@@ -116,6 +123,11 @@ SCRIPT_IO = {
     "spatial_tendency_soapy.py": ("X + niche, one sample", "X + niche（单样本）", "tendency_*.csv"),
     "nmf_subtype.py": ("obsm nhood_composition + cell_type", "obsm nhood_composition + cell_type", "subtype_markers.csv"),
 }
+
+# 下游脚本的固定编号：总览图、图 3 和 docs/figure_gallery 里用的是同一套
+CODE = {"misty_colocalization.py": "E1", "nhood_enrichment.py": "E2", "diff_nhood.py": "E3",
+        "lr_spatial_liana.py": "F1", "ligrec_neighborhood.py": "F2", "commot_flow.py": "F3",
+        "cnv_infercnvpy.py": "G1", "svg_moran.py": "G2", "hotspot_getis.py": "G3", "nmf_programs.py": "G4", "nmf_subtype.py": "G5", "spatial_tendency_soapy.py": "G6"}
 
 RCTD_DETAIL = [step("Prepare reference", "准备参考", "prepare_reference.py", out="ref_prepared.h5ad"),
                step("Export files", "导出文件", "export_for_rctd.py", out="rctd/*.mtx, coords.csv"),
@@ -193,7 +205,7 @@ def node(cx, y, kind, key, title, sub, lang_key=None, io=None):
         p, _ = pill(cx - w / 2, y + 110, label, lang_key, 11)
         s += p
     if io:                                   # io = (读入, 写出)：读上一步的哪部分数据、写出什么文件
-        s += text(cx, y + 150, io[0], 10.5, 400, SUB, "middle") + text(cx, y + 166, io[1], 10.5, 600, YELLOW_DARK, "middle")
+        s += text(cx, y + 150, io[0], 10.5, 400, SUB, "middle") + text(cx, y + 166, io[1], 10.5, 600, ORANGE_DARK, "middle")
     return s
 
 def upstream_io(p, lang):
@@ -227,7 +239,7 @@ def draw_pipeline(p, lang):
     where = (f"{p['platforms_zh']} · 对应图 2 中「{lane[0]}」一列" if lang == "zh" else f"{p['platforms_en']} · the “{lane[1]}” column in Figure 2")
     parts.append(text(M + 6, 80, where, 14, 400, SUB))
     x = M + 6
-    for label, key in [(u["ref_yes"] if p["ref"] else (u["ref_no"] if p["ref"] is False else u["spans"]), "C"),
+    for label, key in [(u["ref_yes"] if p["ref"] else (u["ref_no"] if p["ref"] is False else u["spans"]), "acc" if p["ref"] else "input"),
                        (f"{u['lang']}: Python + R" if p["annot"]["lang"] == "R" else f"{u['lang']}: Python", "R" if p["annot"]["lang"] == "R" else "Py")]:
         svg, w = pill(x, 94, label, key, 12)
         parts.append(svg); x += w + 10
@@ -238,7 +250,7 @@ def draw_pipeline(p, lang):
     io = upstream_io(p, lang)
     card_h = 236 + (134 if has_detail else 0)
     parts.append(rect(M, y, W - 2 * M, card_h, shadow=True))
-    svg, _ = pill(M + 22, y + 16, u["upstream"], "A", 13)
+    svg, _ = pill(M + 22, y + 16, u["upstream"], "A", 13, plain=True)
     parts.append(svg)
     nodes = [("data", "input", "Raw data" if lang == "en" else "原始数据", p["raw_" + lang], None, io["raw"]),
              ("check", "Z", "Check config" if lang == "en" else "检查配置", "validate_config.py", "Py", io["check"]),
@@ -263,7 +275,7 @@ def draw_pipeline(p, lang):
             parts.append(text(cx, dy + 46, st[lang], 14, 600, TEXT, "middle"))
             svg, _ = pill(cx + width_of(st[lang], 14) / 2 + 6, dy + 32, "R" if st["lang"] == "R" else "Py", "R" if st["lang"] == "R" else "Py", 10, solid=st["lang"] == "R")
             parts.append(svg + text(cx, dy + 66, st["script"], 12, 400, SUB, "middle"))
-            parts.append(text(cx, dy + 86, ("写 " if lang == "zh" else "writes ") + st["out"], 11, 600, YELLOW_DARK, "middle"))
+            parts.append(text(cx, dy + 86, ("写 " if lang == "zh" else "writes ") + st["out"], 11, 600, ORANGE_DARK, "middle"))
             if i < n - 1:
                 parts.append(chevron(cx + span / 2, dy + 62))
         if p["alt"]:
@@ -278,7 +290,7 @@ def draw_pipeline(p, lang):
 
     # 空间结构卡片
     parts.append(rect(M, y, W - 2 * M, 252, shadow=True))
-    svg, _ = pill(M + 22, y + 16, u["structure"], "D", 13)
+    svg, _ = pill(M + 22, y + 16, u["structure"], "D", 13, plain=True)
     parts.append(svg)
     parts.append(node(M + 110, y + 46, "domain", "D", "Spatial domain" if lang == "en" else "空间域", "domain_cellcharter.py", "Py", io["domain"]))
     parts.append(text(M + 110, y + 236, ("or domain_banksy.Rmd" if lang == "en" else "或 domain_banksy.Rmd"), 12, 600, PALETTE["R"][0], "middle"))
@@ -286,10 +298,10 @@ def draw_pipeline(p, lang):
     parts.append(node(M + 320, y + 46, "niche", "D", p["niche_" + lang], "niche_composition.py", "Py", io["niche"]))
     parts.append(chevron(M + 425, y + 76))
     bx, bw = M + 470, W - 2 * M - 492
-    parts.append(rect(bx, y + 64, bw, 110, fill=PALETTE["acc"][1], stroke=PALETTE["acc"][0], rx=16, sw=2))
+    parts.append(rect(bx, y + 64, bw, 110, fill=PALETTE["acc"][1], stroke=PALETTE["acc"][0], rx=16, sw=1.6))
     parts.append(icon("file", bx + 52, y + 119, "acc", 24))
-    parts.append(text(bx + 92, y + 112, "05_niche.h5ad", 18, 700, YELLOW_DARK))
-    parts.append(text(bx + 92, y + 136, u["niche_out"], 13, 400, YELLOW_DARK))
+    parts.append(text(bx + 92, y + 112, "05_niche.h5ad", 18, 700, ORANGE_TITLE))
+    parts.append(text(bx + 92, y + 136, u["niche_out"], 13, 400, ORANGE_DARK))
     y += 252
     parts.append(arrow_down(W / 2, y + 2, y + 30, PALETTE["acc"][0]))
     y += 34
@@ -298,8 +310,8 @@ def draw_pipeline(p, lang):
     efg = p["efg"]
     rows = max(len(efg["E"]), len(efg["F"]) or 1, len(efg["G"]))
     card_h = 92 + rows * 78 + (44 if efg["na"] else 0)
-    parts.append(rect(M - 8, y, W - 2 * M + 16, card_h + 58, fill=YELLOW[1], stroke=PALETTE["acc"][0], rx=18, sw=1.5, dash="7 5"))
-    parts.append(text(M + 14, y + 30, u["downstream"], 14, 600, YELLOW_DARK))
+    parts.append(rect(M - 8, y, W - 2 * M + 16, card_h + 58, fill=ORANGE_PALE, stroke=PALETTE["acc"][0], rx=22, sw=1.3, dash="7 6"))
+    parts.append(text(M + 14, y + 30, u["downstream"], 14, 600, ORANGE_DARK))
     cw = (W - 2 * M - 40) / 3
     for j, key in enumerate("EFG"):
         cx0, cy0 = M + 10 + j * (cw + 10), y + 44
@@ -307,21 +319,20 @@ def draw_pipeline(p, lang):
         parts.append(f'<path d="M{cx0 + 16},{cy0} h{cw - 32} a16,16 0 0 1 16,16 v14 h{-cw} v-14 a16,16 0 0 1 16,-16 z" fill="{PALETTE[key][1]}"/>')
         parts.append(icon({"E": "nhood", "F": "comm", "G": "special"}[key], cx0 + 38, cy0 + 44, key, 22))
         parts.append(text(cx0 + 70, cy0 + 50, u[key], 16, 700, PALETTE[key][0]))
-        items = efg[key]
+        items = sorted(efg[key], key=lambda st: CODE[st["script"]])
         if not items:
             parts.append(text(cx0 + 24, cy0 + 100, u["na"], 14, 600, SUB))
             parts.append(text(cx0 + 24, cy0 + 120, "no ligand–receptor pairs in antibody panels" if lang == "en" else "抗体 panel 里基本没有配受体", 12, 400, SUB))
         for i, st in enumerate(items):
             iy = cy0 + 82 + i * 78
-            code = f"{key}{i + 1}"
-            svg, w = pill(cx0 + 20, iy, code, key, 12, solid=not st["optional"], dashed=st["optional"])
+            svg, w = pill(cx0 + 20, iy, CODE[st["script"]], key, 12, solid=not st["optional"], dashed=st["optional"], square=True)
             parts.append(svg)
             parts.append(text(cx0 + 30 + w, iy + 16, st[lang], 15, 600, TEXT))
             sub = st["script"] + (f" · {u['optional']}" if st["optional"] else "")
             parts.append(text(cx0 + 30 + w, iy + 36, sub, 12, 400, SUB))
             uses_en, uses_zh, out = SCRIPT_IO[st["script"]]
             parts.append(text(cx0 + 30 + w, iy + 54, ("读 " + uses_zh) if lang == "zh" else ("reads " + uses_en), 11, 400, SUB))
-            parts.append(text(cx0 + 30 + w, iy + 69, ("写 " if lang == "zh" else "writes ") + out, 11, 600, YELLOW_DARK))
+            parts.append(text(cx0 + 30 + w, iy + 69, ("写 " if lang == "zh" else "writes ") + out, 11, 600, ORANGE_DARK))
         if key == "G" and efg["na"]:
             parts.append(text(cx0 + 20, cy0 + card_h - 34, f"{u['na']}:", 12, 600, SUB))
             parts.append(text(cx0 + 20, cy0 + card_h - 16, efg["na"][0 if lang == "en" else 1], 12, 400, SUB))
@@ -337,7 +348,7 @@ def draw_pipeline(p, lang):
 
 def wrap(w, h, body):
     defs = ('<defs><filter id="shadow" x="-5%" y="-5%" width="110%" height="120%">'
-            f'<feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="{GREY_DARK}" flood-opacity="0.07"/></filter></defs>')
+            f'<feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1A202C" flood-opacity="0.10"/></filter></defs>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h:.0f}" viewBox="0 0 {w} {h:.0f}" font-family="{FONT}">'
             f'{defs}<rect width="100%" height="100%" fill="{CANVAS}"/>{body}</svg>\n')
 
@@ -384,13 +395,13 @@ def wrap_text(s, size, max_width):
     return lines + [line]
 
 LANES = {   # 数据类型：图标、模块色、英文名、中文名、平台、对应流程
-    "spot": ("data", "A", "Spot-level", "spot 级", "Visium · Stereo-seq bin≥50", ("P1", "P2")),
-    "hd": ("domain", "B", "High-res sequencing", "近单细胞，测序型", "Visium HD · Stereo-seq bin≤20 · Slide-seq", ("P3", "P4")),
-    "imaging": ("cluster", "C", "Imaging, targeted RNA", "单细胞，靶向 RNA", "Xenium · CosMx · MERSCOPE", ("P5", "P6")),
-    "protein": ("nhood", "G", "Spatial proteomics", "空间蛋白组", "CODEX · IMC · mIHC · MIBI", ("P7",)),
+    "spot": ("data", "lane", "Spot-level", "spot 级", "Visium · Stereo-seq bin≥50", ("P1", "P2")),
+    "hd": ("domain", "lane", "High-res sequencing", "近单细胞，测序型", "Visium HD · Stereo-seq bin≤20 · Slide-seq", ("P3", "P4")),
+    "imaging": ("cluster", "lane", "Imaging, targeted RNA", "单细胞，靶向 RNA", "Xenium · CosMx · MERSCOPE", ("P5", "P6")),
+    "protein": ("nhood", "lane", "Spatial proteomics", "空间蛋白组", "CODEX · IMC · mIHC · MIBI", ("P7",)),
 }
 
-LANE_COLOR = {"P1": "A", "P2": "A", "P3": "B", "P4": "B", "P5": "C", "P6": "C", "P7": "G"}   # 流程编号按数据类型着色
+LANE_COLOR = {pid: "lane" for pid in ("P1", "P2", "P3", "P4", "P5", "P6", "P7")}   # 流程编号和数据类型同色
 
 def ref_label(pid, zh):
     if pid == "P7":
@@ -416,9 +427,9 @@ def draw_decision(lang):
     # 问题 1
     parts.append(diamond(600, 244, 320, 104, "Z", ["问题 1：一个观测点", "是不是一个细胞？"] if zh else ["Q1 · is one observation", "one cell?"]))
     parts.append(poly_arrow([(440, 244), (225, 244), (225, 480)]))
-    parts.append(text(330, 232, "否：spot 里混有多个细胞" if zh else "No · each spot mixes cells", 13, 600, PALETTE["A"][0], "middle"))
+    parts.append(text(330, 232, "否：spot 里混有多个细胞" if zh else "No · each spot mixes cells", 13, 600, PALETTE["lane"][0], "middle"))
     parts.append(poly_arrow([(760, 244), (960, 244), (960, 316)]))
-    parts.append(text(860, 232, "是：单细胞级" if zh else "Yes · single-cell level", 13, 600, PALETTE["B"][0], "middle"))
+    parts.append(text(860, 232, "是：单细胞级" if zh else "Yes · single-cell level", 13, 600, PALETTE["lane"][0], "middle"))
     # 问题 2
     parts.append(diamond(960, 362, 280, 92, "Z", ["问题 2：测的是什么？"] if zh else ["Q2 · what is measured?"]))
     parts.append(f'<path d="M960,408 L960,436 M625,436 L1300,436" fill="none" stroke="{GREY[0]}" stroke-width="2"/>')
@@ -426,7 +437,7 @@ def draw_decision(lang):
                            (1015, "靶向 RNA panel（成像）" if zh else "targeted RNA panel (imaging)", "C"),
                            (1300, "蛋白 panel" if zh else "protein panel", "G")]:
         parts.append(poly_arrow([(cx, 436), (cx, 480)]))
-        parts.append(text(cx + 8, 462, label, 12, 600, PALETTE[key][0]))
+        parts.append(text(cx + 8, 462, label, 12, 600, PALETTE["lane"][0]))
     # 数据类型框
     for lane, cx in [("spot", 225), ("hd", 625), ("imaging", 1015), ("protein", 1300)]:
         kind, key, en, zh_name, platforms, pids = LANES[lane]
@@ -439,13 +450,13 @@ def draw_decision(lang):
     leaf_x = {"P1": 130, "P2": 320, "P3": 530, "P4": 720, "P5": 920, "P6": 1110, "P7": 1300}
     for cx, left, right in [(225, "P1", "P2"), (625, "P3", "P4"), (1015, "P5", "P6")]:
         parts.append(poly_arrow([(cx, 562), (cx, 604)]))
-        parts.append(diamond(cx, 650, 250, 92, "C", ["问题 3：有带原始 counts", "的单细胞参考吗？"] if zh else ["Q3 · scRNA-seq reference", "with raw counts?"]))
+        parts.append(diamond(cx, 650, 250, 92, "lane", ["问题 3：有带原始 counts", "的单细胞参考吗？"] if zh else ["Q3 · scRNA-seq reference", "with raw counts?"]))
         parts.append(f'<path d="M{cx},696 L{cx},716 M{leaf_x[left]},716 L{leaf_x[right]},716" fill="none" stroke="{GREY[0]}" stroke-width="2"/>')
         for pid, label in [(left, "有" if zh else "yes"), (right, "无" if zh else "no")]:
             parts.append(poly_arrow([(leaf_x[pid], 716), (leaf_x[pid], 760)]))
-            parts.append(text(leaf_x[pid] + 8, 743, label, 12, 600, PALETTE["C"][0]))
+            parts.append(text(leaf_x[pid] + 8, 743, label, 12, 600, PALETTE["lane"][0]))
     parts.append(poly_arrow([(1300, 562), (1300, 760)]))
-    parts.append(text(1290, 690, "单细胞参考不适用" if zh else "reference not applicable", 12, 600, PALETTE["G"][0], "end"))
+    parts.append(text(1290, 690, "单细胞参考不适用" if zh else "reference not applicable", 12, 600, PALETTE["lane"][0], "end"))
     for pid, cx in leaf_x.items():
         p = by_id[pid]
         key = LANE_COLOR[pid]
@@ -491,7 +502,7 @@ ROW_MODE = {
     "Hotspots & trends": [("per", "hotspot per sample", "热点逐样本"), ("single", "trend single", "趋势单样本")],
     "Provenance": [],
 }
-MODE_STYLE = {"joint": ("Py", False), "per": ("input", False), "single": ("input", True), "needs": ("acc", False)}   # (配色, 是否虚线)
+MODE_STYLE = {"joint": ("joint", False), "per": ("input", False), "single": ("input", True), "needs": ("acc", False)}   # (配色, 是否虚线)
 
 STEP_ROWS = [
     dict(key="Z", en="Check config", zh="检查配置", sub_en="validate_config.py", sub_zh="validate_config.py",
@@ -596,7 +607,7 @@ def draw_steps(lang):
     x = M + 6
     for label, kind in [("默认运行" if zh else "runs by default", "run"), ("可选" if zh else "optional", "opt"), ("不适用" if zh else "not applicable", "na")]:
         w = width_of(label, 12) + 34
-        fill, stroke, dash = {"run": (PALETTE["C"][1], PALETTE["C"][0], None), "opt": (CANVAS, PALETTE["C"][0], "4 3"), "na": (GREY[1], GREY_LINE, None)}[kind]
+        fill, stroke, dash = {"run": (PALETTE["lane"][1], PALETTE["lane"][0], None), "opt": (CANVAS, PALETTE["lane"][0], "4 3"), "na": (GREY[1], GREY_LINE, None)}[kind]
         parts.append(rect(x, 96, w, 24, fill=fill, stroke=stroke, rx=8, sw=1.2, dash=dash))
         parts.append(text(x + w / 2, 113, label, 12, 600, TEXT if kind != "na" else GREY[0], "middle"))
         x += w + 10
@@ -643,7 +654,7 @@ def draw_steps(lang):
         io_key = row["en"] + ("|without" if row["sub_en"].startswith("without") else "|with" if row["sub_en"] == "with ref" else "")
         reads_en, reads_zh, writes_en, writes_zh = ROW_IO[io_key]
         parts.append(text(M + 42, y + 43, reads_zh if zh else reads_en, 10.5, 400, SUB))
-        parts.append(text(M + 42, y + 58, writes_zh if zh else writes_en, 10.5, 600, YELLOW_DARK))
+        parts.append(text(M + 42, y + 58, writes_zh if zh else writes_en, 10.5, 600, ORANGE_DARK))
         tag_x, tag_y = M + 42, y + 66
         for kind, en, zh_label in ROW_MODE[io_key]:
             color_key, dashed = MODE_STYLE[kind]
@@ -709,10 +720,10 @@ def draw_dataflow(lang):
     for i, st in enumerate(STAGES):
         x = M + i * (card_w + gap)
         parts.append(rect(x, y, card_w, 262, shadow=True))
-        parts.append(rect(x, y, card_w, 54, fill=YELLOW[1], stroke=YELLOW[0], rx=16, sw=1.5))
+        parts.append(rect(x, y, card_w, 54, fill=ORANGE[1], stroke=ORANGE[0], rx=16, sw=1.5))
         parts.append(icon("file", x + 28, y + 27, "acc", 16))
-        parts.append(text(x + 52, y + 25, st["file"], 15, 700, YELLOW_DARK))
-        parts.append(text(x + 52, y + 43, ("写出：" if zh else "written by ") + st["by"], 11, 400, YELLOW_DARK))
+        parts.append(text(x + 52, y + 25, st["file"], 15, 700, ORANGE_DARK))
+        parts.append(text(x + 52, y + 43, ("写出：" if zh else "written by ") + st["by"], 11, 400, ORANGE_DARK))
         parts.append(text(x + 14, y + 76, "读上一步" if zh else "reads from previous step", 11, 600, SUB))
         for j, line in enumerate(wrap_text(st["reads_" + lang], 11, card_w - 28)[:2]):
             parts.append(text(x + 14, y + 92 + j * 14, line, 11, 400, TEXT))
@@ -722,34 +733,34 @@ def draw_dataflow(lang):
             parts.append(text(x + 14, y + 158 + j * 26, "+ " + slot, 11.5, 700, BLUE[0]))
             parts.append(text(x + 26, y + 171 + j * 26, zh_text if zh else en, 10.5, 400, SUB))
         if i < len(STAGES) - 1:
-            parts.append(poly_arrow([(x + card_w + 3, y + 27), (x + card_w + gap - 3, y + 27)], YELLOW[0]))
+            parts.append(poly_arrow([(x + card_w + 3, y + 27), (x + card_w + gap - 3, y + 27)], ORANGE[0]))
     y += 262 + 18
     # RCTD 的 R 旁路
     x0 = M + 1 * (card_w + gap)
     x1 = M + 2 * (card_w + gap) + card_w
-    parts.append(rect(x0, y, x1 - x0, 62, fill=RED[1], stroke=RED[0], rx=12, sw=1.2, dash="5 4"))
+    parts.append(rect(x0, y, x1 - x0, 62, fill=CORAL[1], stroke=CORAL[0], rx=12, sw=1.2, dash="5 4"))
     detour = ("RCTD 旁路（P1、P3）：02 的 counts → export_for_rctd.py → rctd/*.mtx → run_rctd.Rmd（R）→ weights.csv → import_rctd.py → 03" if zh else
               "RCTD detour (P1, P3): 02 counts → export_for_rctd.py → rctd/*.mtx → run_rctd.Rmd (R) → weights.csv → import_rctd.py → 03")
     for j, line in enumerate(wrap_text(detour, 12, x1 - x0 - 32)[:2]):
-        parts.append(text(x0 + 16, y + 26 + j * 18, line, 12, 600 if j == 0 else 400, RED[0]))
+        parts.append(text(x0 + 16, y + 26 + j * 18, line, 12, 600 if j == 0 else 400, CORAL[0]))
     y += 62 + 34
     # 下游各读 05 的哪一部分
     parts.append(text(M + 6, y, "下游脚本读 05_niche.h5ad 的哪一部分" if zh else "Which part of 05_niche.h5ad each downstream script reads", 18, 700))
     y += 18
     box_h = len(CONSUMERS) * 74 - 12
-    parts.append(rect(M, y, 230, box_h, fill=YELLOW[1], stroke=YELLOW[0], rx=16, sw=1.5))
+    parts.append(rect(M, y, 230, box_h, fill=ORANGE[1], stroke=ORANGE[0], rx=16, sw=1.5))
     parts.append(icon("file", M + 115, y + box_h / 2 - 22, "acc", 24))
-    parts.append(text(M + 115, y + box_h / 2 + 26, "05_niche.h5ad", 16, 700, YELLOW_DARK, "middle"))
+    parts.append(text(M + 115, y + box_h / 2 + 26, "05_niche.h5ad", 16, 700, ORANGE_DARK, "middle"))
     for i, (slot, en, zh_text, scripts) in enumerate(CONSUMERS):
         ry = y + i * 74
-        parts.append(poly_arrow([(M + 230, y + box_h / 2), (M + 262, y + box_h / 2), (M + 262, ry + 31), (M + 286, ry + 31)], BLUE[0], 1.6))
-        parts.append(rect(M + 290, ry, W - 2 * M - 290, 62, fill=BLUE[1], stroke=BLUE[0], rx=12, sw=1.2))
-        parts.append(text(M + 306, ry + 26, slot, 13, 700, BLUE[0]))
+        parts.append(poly_arrow([(M + 230, y + box_h / 2), (M + 262, y + box_h / 2), (M + 262, ry + 31), (M + 286, ry + 31)], ORANGE[0], 1.6))
+        parts.append(rect(M + 290, ry, W - 2 * M - 290, 62, rx=14, shadow=True))        # 白底卡片；脚本标签的颜色表示它属于哪个模块
+        parts.append(text(M + 306, ry + 26, slot, 13, 700, TEXT))
         parts.append(text(M + 306, ry + 46, zh_text if zh else en, 11, 400, SUB))
         px = M + 640
         for name in scripts:
             label = ("全部图" if zh else "all figures") if name == "all figures" else name
-            svg, pw = pill(px, ry + 19, label, "Py", 11)
+            svg, pw = pill(px, ry + 19, label, CODE[name + ".py"][0] if name + ".py" in CODE else "input", 11)
             parts.append(svg); px += pw + 8
     y += box_h + 24
     note = ("layers['counts'] 只在质控和注释（含 R 的 RCTD）里用；下游分析都用 X（log 表达）。坐标一律用 obsm['spatial_um']（µm）。" if zh else
@@ -759,10 +770,111 @@ def draw_dataflow(lang):
     return wrap(W, y + 64, "".join(parts))
 
 # %%
+# 步骤：总览图的内容：下游三个模块的每一项（编号、英文名、中文名、英文说明、中文说明、是否可选）
+# 输入：无
+# 输出：OVERVIEW_ITEMS、OVERVIEW_ALWAYS
+OVERVIEW_ITEMS = {
+    "E": [("E1", "MISTy co-localisation", "MISTy 共定位", "spot data: which cell types co-localise", "spot 数据里哪些细胞类型共定位", False),
+          ("E2", "Neighbourhood enrichment", "邻域富集与共现", "single-cell level: who neighbours whom", "单细胞级：谁和谁相邻得比随机多", False),
+          ("E3", "Group differences", "组间邻域差异", "does adjacency change between two groups", "相邻关系在两组之间变没变", False)],
+    "F": [("F1", "LIANA+ spatial ligand–receptor", "LIANA+ 空间配受体", "where ligand and receptor are co-expressed", "配体和受体在组织的哪里共表达", False),
+          ("F2", "LR within neighbourhoods", "邻域内配受体", "CellPhoneDB among a cell type and its neighbours", "目标细胞和邻居之间的 CellPhoneDB", True),
+          ("F3", "COMMOT signal flow", "COMMOT 信号流向", "direction of signalling, one sample", "信号往哪个方向走（单样本）", True)],
+    "G": [("G1", "Spatial CNV", "空间 CNV", "infercnvpy: tumour regions and clones", "infercnvpy：肿瘤区域和克隆", True),
+          ("G2", "Spatially variable genes", "空间可变基因", "Moran's I: genes with spatial structure", "Moran's I：哪些基因有空间结构", False),
+          ("G3", "Hotspots & distances", "热点与距离", "Getis-Ord Gi*: where a feature clusters", "Getis-Ord Gi*：特征在哪里聚集", True),
+          ("G4", "NMF programmes", "NMF 表达程序", "expression programmes and where they act", "功能程序及其空间分布", False),
+          ("G5", "Spatial subtypes", "空间亚型", "one cell type split by micro-environment", "同一类细胞按微环境分亚型", True),
+          ("G6", "Spatial trends", "空间趋势", "SOAPy: change with distance from a boundary", "SOAPy：随离边界的距离如何变化", True)],
+}
+OVERVIEW_ALWAYS = [("Z", "Check config", "检查配置", "validate_config.py · config.yaml against the schema", "validate_config.py · 按 schema 检查 config.yaml"),
+                   ("Z", "Provenance", "溯源记录", "record_provenance.py · versions, SHA-256", "record_provenance.py · 软件版本、SHA-256"),
+                   ("R", "R ↔ Python bridge", "R ↔ Python 桥接", "bridge/ · h5ad ↔ mtx ↔ Seurat", "bridge/ · h5ad ↔ mtx ↔ Seurat")]
+
+# %%
+# 步骤：画总览图（和 pysc 的思维导图同一结构：上面一行主线 → 05_niche.h5ad → 下游按模块分卡片 → 底部是每套流程都有的步骤）
+# 输入：语言
+# 输出：SVG 字符串
+def overview_node(cx, y, kind, key, title, subs):
+    s = icon(kind, cx, y + 26, key, 22) + text(cx, y + 70, title, 14, 600, TEXT, "middle")
+    return s + "".join(text(cx, y + 88 + i * 15, line, 11.5, 400, SUB, "middle") for i, line in enumerate(subs))
+
+def overview_item(x, y, code, key, title, sub, optional):
+    svg, w = pill(x, y, code, key, 12, solid=not optional, dashed=optional, square=True)
+    return svg + text(x + w + 10, y + 16, title, 14.5, 600, TEXT) + text(x + w + 10, y + 35, sub, 11.5, 400, SUB)
+
+def overview_card(x, y, w, h, kind, key, title):
+    s = rect(x, y, w, h, shadow=True)
+    s += f'<path d="M{x + 16},{y} h{w - 32} a16,16 0 0 1 16,16 v6 h{-w} v-6 a16,16 0 0 1 16,-16 z" fill="{PALETTE[key][1]}"/>'
+    return s + icon(kind, x + 38, y + 38, key, 22) + text(x + 70, y + 44, title, 16, 700, PALETTE[key][0])
+
+def draw_overview(lang):
+    zh = lang == "zh"
+    u = UI[lang]
+    W, M = 1100, 30
+    parts = [text(M + 6, 52, "空间组学下游分析流程" if zh else "Spatial omics downstream analysis", 26, 700),
+             text(M + 6, 80, "从仪器原始输出到下游分析：七套流程（P1–P7）共用这条主线，每一步都有 .py 脚本和 .ipynb 笔记本" if zh else
+                  "From instrument output to downstream analysis: pipelines P1–P7 share this backbone; every step has a .py script and a .ipynb notebook", 14, 400, SUB)]
+    # 主线
+    y = 104
+    parts.append(rect(M, y, W - 2 * M, 190, shadow=True))
+    svg, _ = pill(M + 22, y + 16, "主线 · 读入、质控、注释、空间结构" if zh else "Backbone · load, QC, annotation, spatial structure", "A", 13, plain=True)
+    parts.append(svg)
+    nodes = [("data", "input", "原始数据" if zh else "Raw data", ["Visium · HD · Stereo-seq", "Xenium · CosMx · CODEX"]),
+             ("load", "A", "A 读入" if zh else "A · Load", ["load_*.py", "→ 01_raw.h5ad"]),
+             ("cluster", "B", "B 质控 · 聚类" if zh else "B · QC & clustering", ["Harmony · Leiden", "→ 02_clustered.h5ad"]),
+             ("tag", "C", "C 注释" if zh else "C · Annotation", ["RCTD · cell2location", "标签转移 · marker" if zh else "label transfer · markers"]),
+             ("niche", "D", "D 空间域 · niche" if zh else "D · Domains & niches", ["CellCharter · BANKSY", "→ 04_domain → 05_niche"])]
+    xs = [M + 88 + i * 158 for i in range(5)]
+    for i, (kind, key, title, subs) in enumerate(nodes):
+        parts.append(overview_node(xs[i], y + 52, kind, key, title, subs))
+        parts.append(chevron((xs[i] + (xs[i + 1] if i < 4 else xs[i] + 158)) / 2, y + 78))
+    bx, bw = xs[4] + 100, W - M - 20 - (xs[4] + 100)
+    parts.append(rect(bx, y + 44, bw, 112, fill=ORANGE[1], stroke=ORANGE[0], rx=16, sw=1.6))
+    parts.append(icon("file", bx + 34, y + 100, "acc", 20))
+    parts.append(text(bx + 62, y + 92, "05_niche.h5ad", 14.5, 700, ORANGE_TITLE))
+    for i, line in enumerate(wrap_text("所有下游分析的入口" if zh else "read by every downstream step", 11.5, bw - 70)):
+        parts.append(text(bx + 62, y + 111 + i * 15, line, 11.5, 400, ORANGE_DARK))
+    parts.append(arrow_down(bx + bw / 2, y + 156, y + 214, ORANGE[0]))
+    y += 190 + 28
+    # 下游
+    item_h = 56
+    top_h = 84 + 3 * item_h
+    g_h = 84 + 2 * item_h
+    box_h = 44 + top_h + 16 + g_h + 18
+    parts.append(rect(M - 8, y, W - 2 * M + 16, box_h, fill=ORANGE_PALE, stroke=ORANGE[0], rx=22, sw=1.3, dash="7 6"))
+    label = ("下游分析 · 都读取 05_niche.h5ad，按需选择 · 实心编号在流程里默认运行，虚线编号可选" if zh else
+             "Downstream · all read 05_niche.h5ad, pick what you need · solid codes run by default, dashed codes are optional")
+    parts.append(text(M + 14, y + 28, label, 13, 600, ORANGE_DARK))
+    cw = (W - 2 * M - 20 - 16) / 2
+    for j, (key, kind) in enumerate([("E", "nhood"), ("F", "comm")]):
+        cx0, cy0 = M + 10 + j * (cw + 16), y + 44
+        parts.append(overview_card(cx0, cy0, cw, top_h, kind, key, u[key]))
+        for i, (code, en, zh_name, sub_en, sub_zh, optional) in enumerate(OVERVIEW_ITEMS[key]):
+            parts.append(overview_item(cx0 + 22, cy0 + 76 + i * item_h, code, key, zh_name if zh else en, sub_zh if zh else sub_en, optional))
+    gx0, gy0, gw = M + 10, y + 44 + top_h + 16, W - 2 * M - 20
+    parts.append(overview_card(gx0, gy0, gw, g_h, "special", "G", u["G"]))
+    for i, (code, en, zh_name, sub_en, sub_zh, optional) in enumerate(OVERVIEW_ITEMS["G"]):
+        parts.append(overview_item(gx0 + 22 + (i // 2) * (gw - 30) / 3, gy0 + 76 + (i % 2) * item_h, code, "G", zh_name if zh else en, sub_zh if zh else sub_en, optional))
+    y += box_h + 22
+    # 每套流程都有的步骤
+    parts.append(rect(M - 8, y, W - 2 * M + 16, 104, fill=GREY[1], stroke=BORDER, rx=22))
+    parts.append(icon("prov", M + 34, y + 52, "Z", 22))
+    parts.append(text(M + 72, y + 30, "每套流程都有 · 不依赖数据类型" if zh else "In every pipeline · independent of data type", 13, 600, GREY[0]))
+    for i, (key, en, zh_name, sub_en, sub_zh) in enumerate(OVERVIEW_ALWAYS):
+        parts.append(overview_item(M + 72 + i * (W - 2 * M - 80) / 3, y + 48, "R" if key == "R" else "Z", key, zh_name if zh else en, sub_zh if zh else sub_en, False))
+    y += 104
+    note = ("选哪一套流程见图 1；每套流程每一步用什么见图 2、图 3；E1–G6 的编号和 docs/figure_gallery 的小节相同" if zh else
+            "Figure 1 picks a pipeline; Figures 2 and 3 show what each pipeline runs; codes E1–G6 match the sections of docs/figure_gallery")
+    parts.append(text(M + 6, y + 28, note, 12, 400, SUB))
+    return wrap(W, y + 46, "".join(parts))
+
+# %%
 # 步骤：写出全部 SVG
 # 输入：PIPELINES
-# 输出：docs/decision_{en,zh}.svg、docs/steps_{en,zh}.svg、docs/P*_{en,zh}.svg
+# 输出：docs/overview_{en,zh}.svg、docs/decision_{en,zh}.svg、docs/steps_{en,zh}.svg、docs/dataflow_{en,zh}.svg、docs/P*_{en,zh}.svg
 for lang in ("en", "zh"):
+    (OUT / f"overview_{lang}.svg").write_text(draw_overview(lang), encoding="utf-8")
     (OUT / f"decision_{lang}.svg").write_text(draw_decision(lang), encoding="utf-8")
     (OUT / f"steps_{lang}.svg").write_text(draw_steps(lang), encoding="utf-8")
     (OUT / f"dataflow_{lang}.svg").write_text(draw_dataflow(lang), encoding="utf-8")

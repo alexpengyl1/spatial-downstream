@@ -14,6 +14,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/); versions follow [Semant
   `import_rctd.py` 新增输出 `rctd_props.png`：每个样本、每类细胞的 RCTD 比例图（此前 RCTD 路线没有去卷积结果的图）。
 - README (both languages) and `SKILL.md` link to the gallery and list, per analysis, the output figures and the question they answer.
 
+### Changed / 变更
+- Figures restyled after the pysc mind map: same palette, card style and numbered badges. Colour now shows the module in every figure (blue upstream backbone, green spatial structure, pink neighbourhoods, purple communication, teal special analyses, orange key output, coral R steps, grey config / provenance / not applicable).
+  流程图改成和 pysc 思维导图一致的配色和卡片样式；颜色在所有图里都表示模块。
+- New overview figure `docs/overview_{en,zh}.svg` at the top of both READMEs: backbone → `05_niche.h5ad` → downstream module cards → steps in every pipeline.
+  新增总览图（主线 → `05_niche.h5ad` → 下游模块卡片 → 每套流程都有的步骤），放在两份 README 开头。
+- Downstream steps have fixed codes E1–G6, shared by the overview, Figure 3 and `docs/figure_gallery`; Figure 3 no longer numbers steps by position.
+  下游步骤改用固定编号 E1–G6，总览图、图 3 和 figure_gallery 共用。
+
 ### Fixed / 修正
 - `envs/spatial-py.yml`: pin `setuptools<81`. A fresh install on 2026-12-12 pulled setuptools 84, which no longer ships `pkg_resources`; `xarray-schema` (imported through squidpy → spatialdata) still needs it, so `import squidpy` failed.
   全新安装时 setuptools 84 已去掉 `pkg_resources`，导致 `import squidpy` 失败，现固定 `setuptools<81`。
